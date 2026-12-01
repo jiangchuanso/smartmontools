@@ -873,12 +873,13 @@ static int parse_options(int argc, char** argv, const char * & type,
                 " defined\n");
             }
             badarg = true;
+          } else {
+            ataopts.smart_selective_args.span[ataopts.smart_selective_args.num_spans].start = start;
+            ataopts.smart_selective_args.span[ataopts.smart_selective_args.num_spans].end   = stop;
+            ataopts.smart_selective_args.span[ataopts.smart_selective_args.num_spans].mode  = mode;
+            ataopts.smart_selective_args.num_spans++;
+            ataopts.smart_selftest_type = SELECTIVE_SELF_TEST;
           }
-          ataopts.smart_selective_args.span[ataopts.smart_selective_args.num_spans].start = start;
-          ataopts.smart_selective_args.span[ataopts.smart_selective_args.num_spans].end   = stop;
-          ataopts.smart_selective_args.span[ataopts.smart_selective_args.num_spans].mode  = mode;
-          ataopts.smart_selective_args.num_spans++;
-          ataopts.smart_selftest_type = SELECTIVE_SELF_TEST;
         }
       } else if (!strncmp(optarg, "scttempint", sizeof("scstempint")-1)) {
         snprintf(extraerror, sizeof(extraerror), "-t scttempint is no longer supported, use -l scttempint instead\n");
@@ -985,22 +986,19 @@ static int parse_options(int argc, char** argv, const char * & type,
           bool ata = false;
           bool persistent = false;
 
-          if (n2 > 0) {
-            int len2 = strlen(optarg + n2);
-            char * tmp = strstr(optarg+n2, ",p");
-            // handle ",p" in persistent options like: wcache-sct,[ata|on|off],p
-            if (tmp && (strlen(tmp) == 2)) {
+          char on_off[3+1]; int n4 = -1, n5 = -1;
+          if (   n2 > 0
+              && sscanf(optarg + n2, "%3[afnot]%n,p%n", on_off, &n4, &n5) == 1
+              && (n2 + n4 == len || n2 + n5 == len)                           ) {
+            on  = !strcmp(on_off, "on");
+            off = !strcmp(on_off, "off");
+            ata = !strcmp(on_off, "ata");
+            if (n5 > 0) {
               persistent = true;
-              len2 = strlen(optarg+n2) - 2;
-
               // the ,p option only works for set of SCT Feature Control command
-              if (strcmp(name, "wcache-sct") != 0 &&
-                  strcmp(name, "wcreorder") != 0)
+              if (!(!strcmp(name, "wcache-sct") || !strcmp(name, "wcreorder")))
                 badarg = true;
             }
-            on  = !strncmp(optarg+n2, "on", len2);
-            off = !strncmp(optarg+n2, "off", len2);
-            ata = !strncmp(optarg+n2, "ata", len2);
           }
           if (n3 != len)
             val = ~0U;
