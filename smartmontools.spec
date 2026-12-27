@@ -274,7 +274,7 @@ chmod 644 %{buildroot}%{_sysconfdir}/smartd_warning.d/smart_curl_mail.conf
 
 %files
 %license %{_docdir}/smartmontools/COPYING
-%doc %{_docdir}/smartmontools/AUTHORS
+%doc %{_docdir}/smartmontools/AUTHORS.md
 %doc %{_docdir}/smartmontools/CHANGELOG.md
 %doc %{_docdir}/smartmontools/INSTALL.md
 %doc %{_docdir}/smartmontools/README.md
